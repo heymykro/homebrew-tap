@@ -31,13 +31,9 @@ cask "luma" do
   caveats do
     <<~EOS
       Luma is ad-hoc signed rather than notarized, so macOS blocks the first
-      launch. Either remove the quarantine flag:
+      launch. Clear the quarantine flag once:
 
         xattr -dr com.apple.quarantine "/Applications/Luma.app"
-
-      or install with --no-quarantine to skip it up front:
-
-        brew install --cask --no-quarantine luma
 
       Luma also needs Accessibility to see the brightness keys. Everything
       else works without it.

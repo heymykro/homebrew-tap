@@ -10,6 +10,9 @@ cask "luma" do
 
   livecheck do
     url :url
+    # The default github_latest regex stops at the numeric part, so it read
+    # "v0.1.0-beta.1" as 0.1.0 and every audit flagged a version mismatch.
+    regex(/^v?(\d+(?:\.\d+)+(?:-beta\.\d+)?)$/i)
     strategy :github_latest
   end
 

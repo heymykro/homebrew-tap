@@ -4,13 +4,20 @@ Homebrew casks for my macOS apps.
 
 ```sh
 brew tap heymykro/tap
-brew install --cask luma
+brew trust heymykro/tap
+brew install --cask --no-quarantine luma
 ```
 
-Or in one line, which taps automatically:
+`brew trust` is not optional. Homebrew 6 refuses to load casks from a
+third-party tap until you trust it, and it fails outright rather than
+prompting — so without that line the install stops with an error.
+
+`--no-quarantine` is optional but saves a step: these apps are ad-hoc signed
+rather than notarized, so macOS blocks the first launch otherwise. You can
+clear it afterwards instead:
 
 ```sh
-brew install --cask heymykro/tap/luma
+xattr -dr com.apple.quarantine "/Applications/Luma.app"
 ```
 
 ## Casks
@@ -19,8 +26,8 @@ brew install --cask heymykro/tap/luma
 |---|---|
 | [`luma`](Casks/luma.rb) | Brightness for every display, from your keyboard — [getluma.app](https://getluma.app) |
 
-## Notes
+## Updating
 
-These apps are ad-hoc signed rather than notarized, so macOS blocks the first
-launch. Pass `--no-quarantine` at install time, or clear the flag afterwards
-with `xattr -dr com.apple.quarantine "/Applications/<App>.app"`.
+```sh
+brew update && brew upgrade --cask luma
+```

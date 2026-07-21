@@ -17,6 +17,8 @@ cask "luma" do
   end
 
   depends_on macos: :ventura
+  # Apple Silicon only: the DDC transport is IOAVService, which does not
+  # exist on Intel. An IOFramebuffer backend would be needed there.
   depends_on arch: :arm64
 
   app "Luma.app"

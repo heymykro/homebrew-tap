@@ -1,6 +1,6 @@
 cask "luma" do
-  version "0.2.0-beta.1"
-  sha256 "1f7ed7c2bd83080c31aa39e924666bd9c4ea78604c1a9fb66d6e723eed5f3a4c"
+  version "0.2.0-beta.2"
+  sha256 "09cedf1064873534c75ec29bb7be28bad41d1d0a1991b667ec922ee780c9e471"
 
   url "https://github.com/heymykro/luma/releases/download/v#{version}/Luma-#{version}.dmg",
       verified: "github.com/heymykro/luma/"

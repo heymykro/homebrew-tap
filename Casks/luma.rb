@@ -1,11 +1,11 @@
 cask "luma" do
-  version "0.2.0-beta.2"
-  sha256 "09cedf1064873534c75ec29bb7be28bad41d1d0a1991b667ec922ee780c9e471"
+  version "0.2.0-beta.3"
+  sha256 "45fbd97d4566559e97ae2d84f35145bd75e4a19f2aa05f0535f8d77cd0819be2"
 
   url "https://github.com/heymykro/luma/releases/download/v#{version}/Luma-#{version}.dmg",
       verified: "github.com/heymykro/luma/"
   name "Luma"
-  desc "Menu bar app putting every display's brightness on your keyboard"
+  desc "Menu bar brightness controls for supported displays"
   homepage "https://getluma.app/"
 
   livecheck do
@@ -23,20 +23,32 @@ cask "luma" do
 
   app "Luma.app"
 
+  uninstall quit: "app.getluma.Luma"
+
   zap trash: [
     "~/Library/Application Support/Luma",
+    "~/Library/Caches/app.getluma.Luma",
     "~/Library/Preferences/app.getluma.Luma.plist",
+    "~/Library/Saved Application State/app.getluma.Luma.savedState",
   ]
 
+  # Keep beta.2's identifier-only TCC migration note through beta.3. Later
+  # anonymous builds use a safer cdhash identity, which can still need regrant.
   caveats do
     <<~EOS
-      Luma is ad-hoc signed rather than notarized, so macOS blocks the first
-      launch. Clear the quarantine flag once:
+      Luma is intentionally ad-hoc signed without a Developer ID and is not
+      notarized. If macOS blocks it, try to open it once, then use System
+      Settings > Privacy & Security > Open Anyway. On older macOS versions,
+      Control-click Luma.app in Applications, choose Open, then confirm Open.
+      Do not remove quarantine.
 
-        xattr -dr com.apple.quarantine "/Applications/Luma.app"
+      Before replacing 0.2.0-beta.2, remove its old Luma entry from System
+      Settings > Privacy & Security > Accessibility, then grant the updated app
+      access from its popover. Later updates may need this again if brightness
+      keys stop working.
 
-      Luma also needs Accessibility to see the brightness keys. Everything
-      else works without it.
+      Luma needs Accessibility for brightness keys and scroll-over-menu-bar.
+      Sliders and menus work without it.
     EOS
   end
 end

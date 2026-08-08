@@ -3,31 +3,37 @@
 Homebrew casks for my macOS apps.
 
 ```sh
-brew trust heymykro/tap && brew install --cask heymykro/tap/luma
+brew install --cask heymykro/tap/luma
 ```
 
-`brew trust` is not optional. Homebrew 6 refuses to load casks from a
-third-party tap until you trust it, and it fails outright rather than
-prompting, so without that line the install stops with an error. Installing by
-full name taps automatically, which is why there is no separate `brew tap`.
+The fully qualified name installs and trusts only this cask. Do not run
+`brew trust heymykro/tap`: that trusts every current and future item in the tap.
 
 Apple Silicon only (M1 and later), macOS 13 Ventura or newer.
 
-These apps are ad-hoc signed rather than notarized, so macOS blocks the first
-launch. Clear the quarantine flag once:
+Luma releases are intentionally anonymous: ad-hoc signed without a Developer
+ID or Team ID, and not notarized. If macOS blocks the app, try to launch it
+once, then use **System Settings → Privacy & Security → Open Anyway**. On older
+macOS versions, Control-click Luma.app in Applications, choose **Open**, then
+confirm **Open**. Do not remove its quarantine attribute.
 
-```sh
-xattr -dr com.apple.quarantine "/Applications/Luma.app"
-```
+Before replacing `0.2.0-beta.2`, remove its legacy Luma entry from **System
+Settings → Privacy & Security → Accessibility**, then grant the updated app
+access from its popover. Later anonymous updates may also need permission again
+if brightness keys stop working.
 
 ## Casks
 
 | Cask | What |
 |---|---|
-| [`luma`](Casks/luma.rb) | Brightness for every display, from your keyboard. [getluma.app](https://getluma.app) |
+| [`luma`](Casks/luma.rb) | Brightness for supported displays, from your keyboard. [getluma.app](https://getluma.app) |
 
 ## Updating
 
 ```sh
 brew update && brew upgrade --cask luma
 ```
+
+Before uninstalling, disable **Launch at login** in Luma. To remove its cached
+state and preferences too, run `brew uninstall --zap --cask luma`, then revoke
+Accessibility or Location in System Settings if desired.

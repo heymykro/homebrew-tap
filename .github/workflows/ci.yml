@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cask:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Validate cask
+        run: |
+          ruby -c Casks/luma.rb
+          brew style Casks/luma.rb
+      - name: Verify published artifact checksum
+        run: |
+          CASK_VERSION="$(ruby -ne 'puts $1 if $_ =~ /^\s*version "([^"]+)"/' Casks/luma.rb)"
+          CASK_SHA="$(ruby -ne 'puts $1 if $_ =~ /^\s*sha256 "([0-9a-f]+)"/' Casks/luma.rb)"
+          test -n "$CASK_VERSION"
+          test -n "$CASK_SHA"
+          curl --fail --location --retry 3 --proto '=https' --tlsv1.2 \
+            --output "$RUNNER_TEMP/Luma.dmg" \
+            "https://github.com/heymykro/luma/releases/download/v$CASK_VERSION/Luma-$CASK_VERSION.dmg"
+          printf '%s  %s\n' "$CASK_SHA" "$RUNNER_TEMP/Luma.dmg" | shasum -a 256 -c -

@@ -20,13 +20,22 @@ jobs:
           brew style Casks/luma.rb
       - name: Verify published artifact checksum
         run: |
-          CASK_VERSION="$(ruby -ne 'puts $1 if $_ =~ /^\s*version "([^"]+)"/' Casks/luma.rb)"
-          CASK_SHA="$(ruby -ne 'puts $1 if $_ =~ /^\s*sha256 "([0-9a-f]+)"/' Casks/luma.rb)"
-          # strict shapes: a release number and a full SHA-256, so neither can steer the
-          # download path below or weaken the checksum comparison
-          printf '%s' "$CASK_VERSION" | grep -Eqx '[0-9]+(\.[0-9]+)+(-beta\.[0-9]+)?'
-          printf '%s' "$CASK_SHA" | grep -Eqx '[0-9a-f]{64}'
+          # Exactly one version and one sha256 stanza, each in its strict form: a release
+          # number and a full SHA-256. Neither can then steer the download path, and no
+          # second line can slip past the comparison.
+          CASK_VERSION="$(ruby -e 'src = File.read("Casks/luma.rb")
+            abort "expected one version stanza" unless src.scan(/^\s*version\b/).size == 1
+            m = src.scan(/^\s*version "([0-9]+(?:\.[0-9]+)+(?:-beta\.[0-9]+)?)"\s*$/)
+            abort "version is not a release number" unless m.size == 1
+            print m[0][0]')"
+          CASK_SHA="$(ruby -e 'src = File.read("Casks/luma.rb")
+            abort "expected one sha256 stanza" unless src.scan(/^\s*sha256\b/).size == 1
+            m = src.scan(/^\s*sha256 "([0-9a-f]{64})"\s*$/)
+            abort "sha256 is not a full SHA-256" unless m.size == 1
+            print m[0][0]')"
           curl --fail --location --retry 3 --proto '=https' --tlsv1.2 \
             --output "$RUNNER_TEMP/Luma.dmg" \
             "https://github.com/heymykro/luma/releases/download/v$CASK_VERSION/Luma-$CASK_VERSION.dmg"
-          printf '%s  %s\n' "$CASK_SHA" "$RUNNER_TEMP/Luma.dmg" | shasum -a 256 -c -
+          ACTUAL_SHA="$(shasum -a 256 "$RUNNER_TEMP/Luma.dmg" | cut -d' ' -f1)"
+          echo "cask $CASK_SHA, downloaded $ACTUAL_SHA"
+          test "$ACTUAL_SHA" = "$CASK_SHA"

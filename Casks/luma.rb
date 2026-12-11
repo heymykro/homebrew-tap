@@ -1,6 +1,6 @@
 cask "luma" do
-  version "0.2.0-beta.3"
-  sha256 "45fbd97d4566559e97ae2d84f35145bd75e4a19f2aa05f0535f8d77cd0819be2"
+  version "0.3.0"
+  sha256 "23388ef911c5b39ad1703085bf8307c4f839052f50eac4c8de6348e31fd85e31"
 
   url "https://github.com/heymykro/luma/releases/download/v#{version}/Luma-#{version}.dmg",
       verified: "github.com/heymykro/luma/"
@@ -16,10 +16,10 @@ cask "luma" do
     strategy :github_latest
   end
 
-  depends_on macos: :ventura
   # Apple Silicon only: the DDC transport is IOAVService, which does not
   # exist on Intel. An IOFramebuffer backend would be needed there.
   depends_on arch: :arm64
+  depends_on macos: :ventura
 
   app "Luma.app"
 
@@ -28,12 +28,13 @@ cask "luma" do
   zap trash: [
     "~/Library/Application Support/Luma",
     "~/Library/Caches/app.getluma.Luma",
+    "~/Library/HTTPStorages/app.getluma.Luma",
     "~/Library/Preferences/app.getluma.Luma.plist",
     "~/Library/Saved Application State/app.getluma.Luma.savedState",
   ]
 
-  # Keep beta.2's identifier-only TCC migration note through beta.3. Later
-  # anonymous builds use a safer cdhash identity, which can still need regrant.
+  # Keep the 0.2.0-beta.2 migration note for 0.3.0; later anonymous builds use a
+  # cdhash identity, which can still need a regrant.
   caveats do
     <<~EOS
       Luma is intentionally ad-hoc signed without a Developer ID and is not
@@ -42,10 +43,10 @@ cask "luma" do
       Control-click Luma.app in Applications, choose Open, then confirm Open.
       Do not remove quarantine.
 
-      Before replacing 0.2.0-beta.2, remove its old Luma entry from System
+      Updating from 0.2.0-beta.2: remove its old Luma entry from System
       Settings > Privacy & Security > Accessibility, then grant the updated app
-      access from its popover. Later updates may need this again if brightness
-      keys stop working.
+      access from its panel. If an earlier Luma left Night Shift on or on a
+      schedule, turn both off in System Settings > Displays > Night Shift.
 
       Luma needs Accessibility for brightness keys and scroll-over-menu-bar.
       Sliders and menus work without it.

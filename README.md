@@ -36,4 +36,5 @@ brew update && brew upgrade --cask luma
 
 Before uninstalling, disable **Launch at login** in Luma. To remove its cached
 state and preferences too, run `brew uninstall --zap --cask luma`, then revoke
-Accessibility or Location in System Settings if desired.
+Accessibility in System Settings if desired. If an earlier beta asked for your
+location, remove Luma from Location Services too.

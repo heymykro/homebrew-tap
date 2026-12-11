@@ -2,8 +2,7 @@ cask "luma" do
   version "0.3.0"
   sha256 "23388ef911c5b39ad1703085bf8307c4f839052f50eac4c8de6348e31fd85e31"
 
-  url "https://github.com/heymykro/luma/releases/download/v#{version}/Luma-#{version}.dmg",
-      verified: "github.com/heymykro/luma/"
+  url "https://github.com/heymykro/luma/releases/download/v#{version}/Luma-#{version}.dmg"
   name "Luma"
   desc "Menu bar brightness controls for supported displays"
   homepage "https://getluma.app/"
